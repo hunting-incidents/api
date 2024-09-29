@@ -1,0 +1,28 @@
+-- Run in transaction
+BEGIN;
+
+DROP TABLE IF EXISTS incident_history CASCADE;
+
+DROP TABLE IF EXISTS incident_sources CASCADE;
+
+DROP TABLE IF EXISTS incidents CASCADE;
+
+DROP TYPE IF EXISTS incident_status;
+
+DROP TABLE IF EXISTS incident_causes CASCADE;
+
+DROP TABLE IF EXISTS incident_targets CASCADE;
+
+DROP TABLE IF EXISTS incident_types CASCADE;
+
+DROP TABLE IF EXISTS towns CASCADE;
+
+DROP TABLE IF EXISTS users_roles CASCADE;
+
+DROP TABLE IF EXISTS user_history CASCADE;
+
+DROP TABLE IF EXISTS users CASCADE;
+
+DROP TABLE IF EXISTS roles CASCADE;
+
+COMMIT;
