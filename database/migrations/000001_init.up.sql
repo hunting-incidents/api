@@ -14,7 +14,7 @@ CREATE TABLE IF NOT EXISTS users (
     id SERIAL PRIMARY KEY,
     username VARCHAR(255) NOT NULL UNIQUE,
     email VARCHAR(255) NOT NULL UNIQUE,
-    created_at TIMESTAMP WITH TIME ZONE,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
     updated_at TIMESTAMP WITH TIME ZONE,
     deleted_at TIMESTAMP WITH TIME ZONE
 );
@@ -23,7 +23,7 @@ CREATE TABLE IF NOT EXISTS user_history (
     id SERIAL PRIMARY KEY,
     user_id BIGINT REFERENCES users(id) ON DELETE CASCADE NOT NULL,
     description TEXT,
-    created_at TIMESTAMP WITH TIME ZONE
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
 );
 
 CREATE TABLE IF NOT EXISTS users_roles (
@@ -70,11 +70,11 @@ CREATE TABLE IF NOT EXISTS incident_causes (
     is_active BOOLEAN NOT NULL DEFAULT TRUE
 );
 
-CREATE TYPE incident_status AS ENUM (
-    'Pending_verification',
-    'Verified',
-    'Unverifiable',
-    'Rejected'
+CREATE TABLE IF NOT EXISTS incident_status (
+    id SERIAL PRIMARY KEY,
+    label TEXT NOT NULL UNIQUE,
+    description TEXT,
+    is_active BOOLEAN NOT NULL DEFAULT TRUE
 );
 
 CREATE TABLE IF NOT EXISTS incidents (
@@ -86,10 +86,10 @@ CREATE TABLE IF NOT EXISTS incidents (
     town_id BIGINT REFERENCES towns(id) ON DELETE RESTRICT NOT NULL,
     title TEXT NOT NULL,
     description TEXT NOT NULL,
-    created_at TIMESTAMP WITH TIME ZONE,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
     updated_at TIMESTAMP WITH TIME ZONE,
     deleted_at TIMESTAMP WITH TIME ZONE,
-    incident_status incident_status NOT NULL DEFAULT 'Pending_verification'
+    incident_status_id BIGINT REFERENCES incident_status(id) ON DELETE RESTRICT NOT NULL
 );
 
 CREATE TABLE IF NOT EXISTS incident_sources (
@@ -104,7 +104,7 @@ CREATE TABLE IF NOT EXISTS incident_history (
     incident_id BIGINT REFERENCES incidents(id) ON DELETE CASCADE NOT NULL,
     user_id BIGINT REFERENCES users(id) ON DELETE RESTRICT NOT NULL,
     description TEXT,
-    created_at TIMESTAMP WITH TIME ZONE
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
 );
 
 COMMIT;

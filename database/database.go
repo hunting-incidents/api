@@ -11,7 +11,7 @@ import (
 	"github.com/golang-migrate/migrate/v4"
 	_ "github.com/golang-migrate/migrate/v4/database/postgres"
 	"github.com/golang-migrate/migrate/v4/source/iofs"
-	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgxpool"
 )
 
 //go:embed migrations
@@ -46,19 +46,19 @@ func Migrate() error {
 	return nil
 }
 
-var conn *pgx.Conn
+var conn *pgxpool.Pool
 
 // Init initializes the database connection
 // It returns the initialized connection or an error
 // It's the users responsibility to close the connection
 // It's an error to call this function multiple times
-func Init() (*pgx.Conn, error) {
+func Init() (*pgxpool.Pool, error) {
 	if conn != nil {
 		return nil, fmt.Errorf("Database connection already initialized")
 	}
 
 	var err error
-	conn, err = pgx.Connect(context.Background(), connectionString())
+	conn, err = pgxpool.New(context.Background(), connectionString())
 	if err != nil {
 		log.Fatalf("Unable to connect to database: %v\n", err)
 	}
@@ -68,7 +68,7 @@ func Init() (*pgx.Conn, error) {
 
 // Get returns the initialized database connection instance
 // If the connection is not initialized, it panics
-func Get() *pgx.Conn {
+func Get() *pgxpool.Pool {
 	if conn == nil {
 		panic("Database connection not initialized")
 	}
