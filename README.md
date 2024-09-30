@@ -27,3 +27,12 @@ To preserve data intergrity, here are a set of rule one should follow:
 - new database version **must** keep existing data
 - migration script **should** be run in transaction. This ensure that either all or no change are performed
 - migration down **must** return to previous state
+
+## Town data
+
+If you need to load towns data, clone the [doc repository](https://github.com/hunting-incidents/documentation), then run the following command to copy town data to database:
+
+```sh
+psql -h localhost -p 5432 -d postgres -U postgres \
+    -c "\copy towns from PROGRAM 'doc/database/processed_town.csv' with delimiter as ',' CSV HEADER"
+```
