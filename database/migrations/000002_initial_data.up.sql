@@ -21,24 +21,6 @@ FROM users,
 WHERE users.username = 'necross'
     AND roles.name = 'admin';
 
-INSERT INTO incident_status (label, description)
-VALUES (
-        'En attente',
-        'Incident en attente de traitement'
-    ),
-    (
-        'Vérifié',
-        'Incident vérifié'
-    ),
-    (
-        'Non vérifiable',
-        'Incident non vérifiable'
-    ),
-    (
-        'Rejeté',
-        'Incident rejeté'
-    );
-
 INSERT INTO incident_types (label, description)
 VALUES (
         'Menace',

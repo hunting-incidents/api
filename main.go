@@ -34,6 +34,8 @@ func main() {
 		WriteTimeout: 10 * time.Second,
 	}
 
+	slog.Info("Server ready to start", "addr", server.Addr)
+
 	if err := server.ListenAndServe(); err != nil {
 		if errors.Is(err, http.ErrServerClosed) {
 			slog.Info("Server shutdown")
