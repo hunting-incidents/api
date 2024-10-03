@@ -18,7 +18,6 @@ type Repository interface {
 	IncidentTypes(ctx context.Context) ([]EnumConfig, error)
 	IncidentTargets(ctx context.Context) ([]EnumConfig, error)
 	IncidentCauses(ctx context.Context) ([]EnumConfig, error)
-	IncidentStatus(ctx context.Context) ([]EnumConfig, error)
 }
 
 type configRepository struct {
@@ -92,29 +91,6 @@ func (r *configRepository) IncidentCauses(ctx context.Context) ([]EnumConfig, er
 		return nil
 	}); err != nil {
 		return nil, fmt.Errorf("Failed to iterate over incident causes: %w", err)
-	}
-
-	return configs, nil
-}
-
-func (r *configRepository) IncidentStatus(ctx context.Context) ([]EnumConfig, error) {
-	rows, err := database.Get().Query(
-		ctx,
-		`SELECT id, label, description FROM incident_status`,
-	)
-	if err != nil {
-		return nil, fmt.Errorf("Failed to query incident status: %w", err)
-	}
-	defer rows.Close()
-
-	var configs []EnumConfig
-
-	current := EnumConfig{}
-	if _, err := pgx.ForEachRow(rows, []any{&current.ID, &current.Name, &current.Description}, func() error {
-		configs = append(configs, current)
-		return nil
-	}); err != nil {
-		return nil, fmt.Errorf("Failed to iterate over incident status: %w", err)
 	}
 
 	return configs, nil

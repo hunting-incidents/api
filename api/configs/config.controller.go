@@ -78,22 +78,3 @@ func (c *Config) IncidentCauses(w http.ResponseWriter, r *http.Request) {
 
 	return
 }
-
-func (c *Config) IncidentStatus(w http.ResponseWriter, r *http.Request) {
-	dataSet, err := c.repo.IncidentStatus(r.Context())
-	if err != nil {
-		slog.Error("Failed to fetch incident status", "err", err)
-		http.Error(w, "Failed to fetch incident status", http.StatusInternalServerError)
-	}
-
-	res := configHolder{
-		Data: dataSet,
-	}
-
-	if err := json.NewEncoder(w).Encode(res); err != nil {
-		slog.Error("Failed to encode incident status", "err", err)
-		http.Error(w, "Failed to encode incident status", http.StatusInternalServerError)
-	}
-
-	return
-}
