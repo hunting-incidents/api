@@ -39,6 +39,10 @@ VALUES (
 
 INSERT INTO incident_targets (label, description)
 VALUES (
+        'Chasseur',
+        'L''incident touche un chasseur'
+    ),
+    (
         'Humain',
         'L''incident touche directement un humain'
     ),

@@ -24,15 +24,15 @@ func New() *http.ServeMux {
 
 	// Configs
 	{
-		mux.HandleFunc("/configs/incident-types", configCtrl.IncidentTypes)
-		mux.HandleFunc("/configs/incident-targets", configCtrl.IncidentTargets)
-		mux.HandleFunc("/configs/incident-causes", configCtrl.IncidentCauses)
-		mux.HandleFunc("/configs/incident-status", configCtrl.IncidentStatus)
+		mux.HandleFunc("GET /configs/incident-types", configCtrl.IncidentTypes)
+		mux.HandleFunc("GET /configs/incident-targets", configCtrl.IncidentTargets)
+		mux.HandleFunc("GET /configs/incident-causes", configCtrl.IncidentCauses)
 	}
 
 	// Incidents
 	{
-		mux.HandleFunc("/incidents", incidentsCtrl.ListIncidents)
+		mux.HandleFunc("GET /incidents", incidentsCtrl.ListIncidents)
+		mux.HandleFunc("GET /incidents/geojson", incidentsCtrl.ListIncidentsGeoJSON)
 	}
 
 	/*
