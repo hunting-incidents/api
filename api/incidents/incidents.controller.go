@@ -21,13 +21,10 @@ func New(repo Repository) *Incidents {
 func (c *Incidents) ListIncidents(w http.ResponseWriter, r *http.Request) {
 
 	filter := FilterIncidents{}
-
-	if r.ContentLength > 0 {
-		if err := json.NewDecoder(r.Body).Decode(&filter); err != nil {
-			slog.Error("Failed to decode request body", "err", err)
-			http.Error(w, "Failed to decode request body", http.StatusBadRequest)
-			return
-		}
+	if err := shared.ParseQueryParams(r.URL.Query(), &filter); err != nil {
+		slog.Error("Failed to parse query params", "err", err)
+		http.Error(w, "Failed to parse query params", http.StatusBadRequest)
+		return
 	}
 
 	if filter.PageSize == 0 {
@@ -66,13 +63,10 @@ func (c *Incidents) ListIncidents(w http.ResponseWriter, r *http.Request) {
 func (c *Incidents) ListIncidentsGeoJSON(w http.ResponseWriter, r *http.Request) {
 
 	filter := FilterIncidents{}
-
-	if r.ContentLength > 0 {
-		if err := json.NewDecoder(r.Body).Decode(&filter); err != nil {
-			slog.Error("Failed to decode request body", "err", err)
-			http.Error(w, "Failed to decode request body", http.StatusBadRequest)
-			return
-		}
+	if err := shared.ParseQueryParams(r.URL.Query(), &filter); err != nil {
+		slog.Error("Failed to parse query params", "err", err)
+		http.Error(w, "Failed to parse query params", http.StatusBadRequest)
+		return
 	}
 
 	if filter.PageSize == 0 {

@@ -2,10 +2,8 @@ package incidents
 
 import (
 	"context"
-	"database/sql"
 	"fmt"
 	"strings"
-	"time"
 
 	"github.com/hunting-incidents/api/api/shared"
 	"github.com/hunting-incidents/api/database"
@@ -25,14 +23,14 @@ func NewRepository() Repository {
 }
 
 type FilterIncidents struct {
-	IncidentTypeID   *int       `json:"incident_type,omitempty"`
-	IncidentTargetID *int       `json:"incident_target,omitempty"`
-	IncidentCauseID  *int       `json:"incident_cause,omitempty"`
-	StartingDate     *time.Time `json:"starting_date,omitempty"`
-	EndingDate       *time.Time `json:"ending_date,omitempty"`
-	GeoBox           *string    `json:"geo_box,omitempty"` // TODO: define a format for this
-	FullTextSearch   *string    `json:"full_text_search,omitempty"`
-	Status           *string    `json:"status,omitempty"`
+	IncidentTypeID   *int    `query:"incident_type,omitempty"`
+	IncidentTargetID *int    `query:"incident_target,omitempty"`
+	IncidentCauseID  *int    `query:"incident_cause,omitempty"`
+	StartingDate     *int    `query:"starting_date,omitempty"`
+	EndingDate       *int    `query:"ending_date,omitempty"`
+	GeoBox           *string `query:"geo_box,omitempty"` // TODO: define a format for this
+	FullTextSearch   *string `query:"full_text_search,omitempty"`
+	Status           *string `query:"status,omitempty"`
 
 	shared.PagingRequest
 }
@@ -40,31 +38,31 @@ type FilterIncidents struct {
 func (r *incidentRepository) ListIncidents(ctx context.Context, filter FilterIncidents) ([]Incident, int, error) {
 
 	filters := []string{}
-	args := []any{}
+	args := pgx.NamedArgs{}
 
 	if filter.IncidentTypeID != nil {
 		filters = append(filters, "incident_type_id = @incident_type_id")
-		args = append(args, sql.Named("incident_type_id", *filter.IncidentTypeID))
+		args["incident_type_id"] = *filter.IncidentTypeID
 	}
 
 	if filter.IncidentTargetID != nil {
 		filters = append(filters, "incident_target_id = @incident_target_id")
-		args = append(args, sql.Named("incident_target_id", *filter.IncidentTargetID))
+		args["incident_target_id"] = *filter.IncidentTargetID
 	}
 
 	if filter.IncidentCauseID != nil {
 		filters = append(filters, "incident_cause_id = @incident_cause_id")
-		args = append(args, sql.Named("incident_cause_id", *filter.IncidentCauseID))
+		args["incident_cause_id"] = *filter.IncidentCauseID
 	}
 
 	if filter.StartingDate != nil {
 		filters = append(filters, "date >= @starting_date")
-		args = append(args, sql.Named("starting_date", *filter.StartingDate))
+		args["starting_date"] = *filter.StartingDate
 	}
 
 	if filter.EndingDate != nil {
 		filters = append(filters, "date <= @ending_date")
-		args = append(args, sql.Named("ending_date", *filter.EndingDate))
+		args["ending_date"] = *filter.EndingDate
 	}
 
 	if filter.GeoBox != nil {
@@ -73,12 +71,12 @@ func (r *incidentRepository) ListIncidents(ctx context.Context, filter FilterInc
 
 	if filter.FullTextSearch != nil {
 		filters = append(filters, "ft_searchable @@ to_tsquery(@full_text_search)")
-		args = append(args, sql.Named("full_text_search", *filter.FullTextSearch))
+		args["full_text_search"] = *filter.FullTextSearch
 	}
 
 	if filter.Status != nil {
 		filters = append(filters, "incident_status = @status")
-		args = append(args, sql.Named("status", *filter.Status))
+		args["status"] = *filter.Status
 	}
 
 	countQuery := `SELECT COUNT(*) FROM incidents`
@@ -88,7 +86,7 @@ func (r *incidentRepository) ListIncidents(ctx context.Context, filter FilterInc
 	}
 
 	var total int
-	if err := database.Get().QueryRow(ctx, countQuery, args...).Scan(&total); err != nil {
+	if err := database.Get().QueryRow(ctx, countQuery, args).Scan(&total); err != nil {
 		return nil, -1, fmt.Errorf("Failed to count incidents: %w", err)
 	}
 
@@ -111,7 +109,7 @@ func (r *incidentRepository) ListIncidents(ctx context.Context, filter FilterInc
 		query += " WHERE " + strings.Join(filters, " AND ")
 	}
 
-	rows, err := database.Get().Query(ctx, query, args...)
+	rows, err := database.Get().Query(ctx, query, args)
 	if err != nil {
 		return nil, -1, fmt.Errorf("Failed to query incident types: %w", err)
 	}
@@ -149,31 +147,31 @@ func (r *incidentRepository) ListIncidentsGeoJSON(
 ) (data []byte, err error) {
 
 	filters := []string{}
-	args := []any{}
+	args := pgx.NamedArgs{}
 
 	if filter.IncidentTypeID != nil {
 		filters = append(filters, "incident_type_id = @incident_type_id")
-		args = append(args, sql.Named("incident_type_id", *filter.IncidentTypeID))
+		args["incident_type_id"] = *filter.IncidentTypeID
 	}
 
 	if filter.IncidentTargetID != nil {
 		filters = append(filters, "incident_target_id = @incident_target_id")
-		args = append(args, sql.Named("incident_target_id", *filter.IncidentTargetID))
+		args["incident_target_id"] = *filter.IncidentTargetID
 	}
 
 	if filter.IncidentCauseID != nil {
 		filters = append(filters, "incident_cause_id = @incident_cause_id")
-		args = append(args, sql.Named("incident_cause_id", *filter.IncidentCauseID))
+		args["incident_cause_id"] = *filter.IncidentCauseID
 	}
 
 	if filter.StartingDate != nil {
 		filters = append(filters, "date >= @starting_date")
-		args = append(args, sql.Named("starting_date", *filter.StartingDate))
+		args["starting_date"] = *filter.StartingDate
 	}
 
 	if filter.EndingDate != nil {
 		filters = append(filters, "date <= @ending_date")
-		args = append(args, sql.Named("ending_date", *filter.EndingDate))
+		args["ending_date"] = *filter.EndingDate
 	}
 
 	if filter.GeoBox != nil {
@@ -182,23 +180,12 @@ func (r *incidentRepository) ListIncidentsGeoJSON(
 
 	if filter.FullTextSearch != nil {
 		filters = append(filters, "ft_searchable @@ to_tsquery(@full_text_search)")
-		args = append(args, sql.Named("full_text_search", *filter.FullTextSearch))
+		args["full_text_search"] = *filter.FullTextSearch
 	}
 
 	if filter.Status != nil {
 		filters = append(filters, "incident_status = @status")
-		args = append(args, sql.Named("status", *filter.Status))
-	}
-
-	countQuery := `SELECT COUNT(*) FROM incidents`
-
-	if len(filters) > 0 {
-		countQuery += " WHERE " + strings.Join(filters, " AND ")
-	}
-
-	var total int
-	if err := database.Get().QueryRow(ctx, countQuery, args...).Scan(&total); err != nil {
-		return nil, fmt.Errorf("Failed to count incidents: %w", err)
+		args["status"] = *filter.Status
 	}
 
 	query := `
@@ -221,7 +208,7 @@ func (r *incidentRepository) ListIncidentsGeoJSON(
 		) FROM incidents;
 	`
 
-	row := database.Get().QueryRow(ctx, query, args...)
+	row := database.Get().QueryRow(ctx, query, args)
 
 	res := []byte{}
 	if err := row.Scan(&res); err != nil {
