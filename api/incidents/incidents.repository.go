@@ -23,14 +23,14 @@ func NewRepository() Repository {
 }
 
 type FilterIncidents struct {
-	IncidentTypeID   *int    `query:"incident_type,omitempty"`
-	IncidentTargetID *int    `query:"incident_target,omitempty"`
-	IncidentCauseID  *int    `query:"incident_cause,omitempty"`
-	StartingDate     *int    `query:"starting_date,omitempty"`
-	EndingDate       *int    `query:"ending_date,omitempty"`
-	GeoBox           *string `query:"geo_box,omitempty"` // TODO: define a format for this
-	FullTextSearch   *string `query:"full_text_search,omitempty"`
-	Status           *string `query:"status,omitempty"`
+	IncidentTypeID   int    `query:"incident_type,omitempty"`
+	IncidentTargetID int    `query:"incident_target,omitempty"`
+	IncidentCauseID  int    `query:"incident_cause,omitempty"`
+	StartingDate     string `query:"starting_date,omitempty"`
+	EndingDate       string `query:"ending_date,omitempty"`
+	GeoBox           string `query:"geo_box,omitempty"` // TODO: define a format for this
+	FullTextSearch   string `query:"full_text_search,omitempty"`
+	Status           string `query:"status,omitempty"`
 
 	shared.PagingRequest
 }
@@ -40,43 +40,43 @@ func (r *incidentRepository) ListIncidents(ctx context.Context, filter FilterInc
 	filters := []string{}
 	args := pgx.NamedArgs{}
 
-	if filter.IncidentTypeID != nil {
+	if filter.IncidentTypeID != 0 {
 		filters = append(filters, "incident_type_id = @incident_type_id")
-		args["incident_type_id"] = *filter.IncidentTypeID
+		args["incident_type_id"] = filter.IncidentTypeID
 	}
 
-	if filter.IncidentTargetID != nil {
+	if filter.IncidentTargetID != 0 {
 		filters = append(filters, "incident_target_id = @incident_target_id")
-		args["incident_target_id"] = *filter.IncidentTargetID
+		args["incident_target_id"] = filter.IncidentTargetID
 	}
 
-	if filter.IncidentCauseID != nil {
+	if filter.IncidentCauseID != 0 {
 		filters = append(filters, "incident_cause_id = @incident_cause_id")
-		args["incident_cause_id"] = *filter.IncidentCauseID
+		args["incident_cause_id"] = filter.IncidentCauseID
 	}
 
-	if filter.StartingDate != nil {
+	if filter.StartingDate != "" {
 		filters = append(filters, "date >= @starting_date")
-		args["starting_date"] = *filter.StartingDate
+		args["starting_date"] = filter.StartingDate
 	}
 
-	if filter.EndingDate != nil {
+	if filter.EndingDate != "" {
 		filters = append(filters, "date <= @ending_date")
-		args["ending_date"] = *filter.EndingDate
+		args["ending_date"] = filter.EndingDate
 	}
 
-	if filter.GeoBox != nil {
+	if filter.GeoBox != "" {
 		filters = append(filters, "ST_Contains(ST_MakeEnvelope(%s), location)")
 	}
 
-	if filter.FullTextSearch != nil {
-		filters = append(filters, "ft_searchable @@ to_tsquery(@full_text_search)")
-		args["full_text_search"] = *filter.FullTextSearch
+	if filter.FullTextSearch != "" {
+		filters = append(filters, "incidents.ft_searchable @@ websearch_to_tsquery(@full_text_search)")
+		args["full_text_search"] = filter.FullTextSearch
 	}
 
-	if filter.Status != nil {
+	if filter.Status != "" {
 		filters = append(filters, "incident_status = @status")
-		args["status"] = *filter.Status
+		args["status"] = filter.Status
 	}
 
 	countQuery := `SELECT COUNT(*) FROM incidents`
@@ -149,43 +149,43 @@ func (r *incidentRepository) ListIncidentsGeoJSON(
 	filters := []string{}
 	args := pgx.NamedArgs{}
 
-	if filter.IncidentTypeID != nil {
+	if filter.IncidentTypeID != 0 {
 		filters = append(filters, "incident_type_id = @incident_type_id")
-		args["incident_type_id"] = *filter.IncidentTypeID
+		args["incident_type_id"] = filter.IncidentTypeID
 	}
 
-	if filter.IncidentTargetID != nil {
+	if filter.IncidentTargetID != 0 {
 		filters = append(filters, "incident_target_id = @incident_target_id")
-		args["incident_target_id"] = *filter.IncidentTargetID
+		args["incident_target_id"] = filter.IncidentTargetID
 	}
 
-	if filter.IncidentCauseID != nil {
+	if filter.IncidentCauseID != 0 {
 		filters = append(filters, "incident_cause_id = @incident_cause_id")
-		args["incident_cause_id"] = *filter.IncidentCauseID
+		args["incident_cause_id"] = filter.IncidentCauseID
 	}
 
-	if filter.StartingDate != nil {
+	if filter.StartingDate != "" {
 		filters = append(filters, "date >= @starting_date")
-		args["starting_date"] = *filter.StartingDate
+		args["starting_date"] = filter.StartingDate
 	}
 
-	if filter.EndingDate != nil {
+	if filter.EndingDate != "" {
 		filters = append(filters, "date <= @ending_date")
-		args["ending_date"] = *filter.EndingDate
+		args["ending_date"] = filter.EndingDate
 	}
 
-	if filter.GeoBox != nil {
+	if filter.GeoBox != "" {
 		filters = append(filters, "ST_Contains(ST_MakeEnvelope(%s), location)")
 	}
 
-	if filter.FullTextSearch != nil {
-		filters = append(filters, "ft_searchable @@ to_tsquery(@full_text_search)")
-		args["full_text_search"] = *filter.FullTextSearch
+	if filter.FullTextSearch != "" {
+		filters = append(filters, "incidents.ft_searchable @@ websearch_to_tsquery(@full_text_search)")
+		args["full_text_search"] = filter.FullTextSearch
 	}
 
-	if filter.Status != nil {
+	if filter.Status != "" {
 		filters = append(filters, "incident_status = @status")
-		args["status"] = *filter.Status
+		args["status"] = filter.Status
 	}
 
 	query := `
@@ -204,7 +204,7 @@ func (r *incidentRepository) ListIncidentsGeoJSON(
 		)
 		SELECT json_build_object(
     		'type', 'FeatureCollection',
-    		'features', json_agg(ST_AsGeoJSON(incidents.*)::json)
+    		'features', coalesce(json_agg(ST_AsGeoJSON(incidents.*)::json), '[]')
 		) FROM incidents;
 	`
 
