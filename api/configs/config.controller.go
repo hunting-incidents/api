@@ -1,16 +1,10 @@
 package configs
 
-import (
-	"encoding/json"
-	"log/slog"
-	"net/http"
-)
-
 type Config struct {
-	repo Repository
+	repo *configRepository
 }
 
-func New(repo Repository) *Config {
+func New(repo *configRepository) *Config {
 	return &Config{
 		repo: repo,
 	}
@@ -20,61 +14,4 @@ func New(repo Repository) *Config {
 // it's mainly used to wrap the data in a json response object
 type configHolder struct {
 	Data any `json:"data"`
-}
-
-func (c *Config) IncidentTypes(w http.ResponseWriter, r *http.Request) {
-	dataSet, err := c.repo.IncidentTypes(r.Context())
-	if err != nil {
-		slog.Error("Failed to fetch incident types", "err", err)
-		http.Error(w, "Failed to fetch incident types", http.StatusInternalServerError)
-	}
-
-	res := configHolder{
-		Data: dataSet,
-	}
-
-	if err := json.NewEncoder(w).Encode(res); err != nil {
-		slog.Error("Failed to encode incident types", "err", err)
-		http.Error(w, "Failed to encode incident types", http.StatusInternalServerError)
-	}
-
-	return
-}
-
-func (c *Config) IncidentTargets(w http.ResponseWriter, r *http.Request) {
-	dataSet, err := c.repo.IncidentTargets(r.Context())
-	if err != nil {
-		slog.Error("Failed to fetch incident targets", "err", err)
-		http.Error(w, "Failed to fetch incident targets", http.StatusInternalServerError)
-	}
-
-	res := configHolder{
-		Data: dataSet,
-	}
-
-	if err := json.NewEncoder(w).Encode(res); err != nil {
-		slog.Error("Failed to encode incident targets", "err", err)
-		http.Error(w, "Failed to encode incident targets", http.StatusInternalServerError)
-	}
-
-	return
-}
-
-func (c *Config) IncidentCauses(w http.ResponseWriter, r *http.Request) {
-	dataSet, err := c.repo.IncidentCauses(r.Context())
-	if err != nil {
-		slog.Error("Failed to fetch incident causes", "err", err)
-		http.Error(w, "Failed to fetch incident causes", http.StatusInternalServerError)
-	}
-
-	res := configHolder{
-		Data: dataSet,
-	}
-
-	if err := json.NewEncoder(w).Encode(res); err != nil {
-		slog.Error("Failed to encode incident causes", "err", err)
-		http.Error(w, "Failed to encode incident causes", http.StatusInternalServerError)
-	}
-
-	return
 }

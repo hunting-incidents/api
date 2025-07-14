@@ -4,13 +4,11 @@ import (
 	"log/slog"
 	"net/http"
 
-	"github.com/hunting-incidents/api/api/configs"
 	"github.com/hunting-incidents/api/api/incidents"
 )
 
 func New() *http.ServeMux {
 
-	configCtrl := configs.New(configs.NewRepository())
 	incidentsCtrl := incidents.New(incidents.NewRepository())
 
 	mux := http.NewServeMux()
@@ -21,13 +19,6 @@ func New() *http.ServeMux {
 			return
 		}
 	})
-
-	// Configs
-	{
-		mux.HandleFunc("GET /configs/incident-types", configCtrl.IncidentTypes)
-		mux.HandleFunc("GET /configs/incident-targets", configCtrl.IncidentTargets)
-		mux.HandleFunc("GET /configs/incident-causes", configCtrl.IncidentCauses)
-	}
 
 	// Incidents
 	{
