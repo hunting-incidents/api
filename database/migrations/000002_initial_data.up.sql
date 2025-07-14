@@ -1,8 +1,9 @@
 -- Run in transaction
 BEGIN;
 
-INSERT INTO roles (name)
-VALUES ('admin');
+INSERT INTO rights (name)
+VALUES ('admin'),
+       ('event_management');
 
 INSERT INTO users (username, email)
 VALUES ('necross', 'necross.silverlight@proton.me');
@@ -13,92 +14,9 @@ SELECT id,
 FROM users
 WHERE username = 'necross';
 
-INSERT INTO users_roles (user_id, role_id)
-SELECT users.id,
-    roles.id
-FROM users,
-    roles
-WHERE users.username = 'necross'
-    AND roles.name = 'admin';
-
-INSERT INTO incident_types (label, description)
-VALUES (
-        'Menace',
-        'Menace directe ou indirecte, verbale ou physique de la part d''un chasseur.'
-    ),
-    ('Blessure', 'Blessure causé par un chasseur'),
-    ('Mort', 'Mort causé par un chasseur'),
-    (
-        'Destruction',
-        'Destruction de biens causé par un chasseur'
-    ),
-    (
-        'Autre',
-        'Autre type d''incident lié à la chasse'
-    );
-
-INSERT INTO incident_targets (label, description)
-VALUES (
-        'Chasseur',
-        'L''incident touche un chasseur'
-    ),
-    (
-        'Humain',
-        'L''incident touche directement un humain'
-    ),
-    (
-        'Animal de companie',
-        'L''incident touche un animal de companie (chien, chat, lapin, etc.)'
-    ),
-    (
-        'Animal d''élevage',
-        'L''incident touche un animal d''élevage (vache, mouton, poule, etc.)'
-    ),
-    (
-        'Faune sauvage protégée',
-        'L''incident touche un animal sauvage protégé'
-    ),
-    (
-        'Batiment',
-        'L''incident touche un batiment (maison, grange, etc.)'
-    ),
-    (
-        'Véhicule',
-        'L''incident touche un véhicule (voiture, moto, vélo, etc.)'
-    );
-
-INSERT INTO incident_causes (label, description)
-VALUES (
-        'Inconnue',
-        'Cause de l''incident inconnue'
-    ),
-    (
-        'Alcool',
-        'Alcoolisation du chasseur'
-    ),
-    (
-        'Drogue',
-        'Prise de drogue par le chasseur'
-    ),
-    (
-        'Viellese',
-        'Accident causé par des facteur de dégradation lié à l''age'
-    ),
-    (
-        'Inexpérience',
-        'Accident causé par l''inexpérience du chasseur'
-    ),
-    (
-        'Non respect des règles de sécurité',
-        'Accident causé par le non respect des règles de sécurité'
-    ),
-    (
-        'Mauvaise manipulation',
-        'Accident causé par une mauvaise manipulation de l''arme'
-    ),
-    (
-        'Autre',
-        'Autre cause d''incident'
-    );
+INSERT INTO users_rights (user_id, right_id)
+SELECT users.id, rights.id
+FROM users, rights
+WHERE users.username = 'necross';
 
 COMMIT;

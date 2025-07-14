@@ -5,7 +5,7 @@ BEGIN;
 -- Create user related tables
 --
 
-CREATE TABLE IF NOT EXISTS roles (
+CREATE TABLE IF NOT EXISTS rights (
     id SERIAL PRIMARY KEY,
     name VARCHAR(255) NOT NULL UNIQUE
 );
@@ -26,14 +26,14 @@ CREATE TABLE IF NOT EXISTS user_history (
     created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
 );
 
-CREATE TABLE IF NOT EXISTS users_roles (
+CREATE TABLE IF NOT EXISTS users_rights (
     user_id BIGINT REFERENCES users(id) ON DELETE CASCADE NOT NULL,
-    role_id BIGINT REFERENCES roles(id) ON DELETE CASCADE NOT NULL
+    right_id BIGINT REFERENCES rights(id) ON DELETE CASCADE NOT NULL
 );
 
-CREATE INDEX IF NOT EXISTS users_roles_user_id_index ON users_roles (user_id);
+CREATE INDEX IF NOT EXISTS users_rights_user_id_index ON users_rights (user_id);
 
-CREATE INDEX IF NOT EXISTS users_roles_role_id_index ON users_roles (role_id);
+CREATE INDEX IF NOT EXISTS users_rights_right_id_index ON users_rights (right_id);
 
 --
 -- Add town table
@@ -66,25 +66,31 @@ CREATE INDEX IF NOT EXISTS towns_full_text_index ON towns USING GIN (ft_searchab
 -- Create incident related tables
 --
 
-CREATE TABLE IF NOT EXISTS incident_types (
-    id SERIAL PRIMARY KEY,
-    label TEXT NOT NULL UNIQUE,
-    description TEXT,
-    is_active BOOLEAN NOT NULL DEFAULT TRUE
+CREATE TYPE incident_types_enum AS ENUM (
+    'Menace',
+    'Injury',
+    'Death',
+    'Destruction',
+    'Other'
 );
-
-CREATE TABLE IF NOT EXISTS incident_targets (
-    id SERIAL PRIMARY KEY,
-    label TEXT NOT NULL UNIQUE,
-    description TEXT,
-    is_active BOOLEAN NOT NULL DEFAULT TRUE
+CREATE TYPE incident_targets_enum AS ENUM (
+    'Hunter',
+    'Human',
+    'Pet',
+    'Livestock',
+    'Protected wildlife',
+    'Building',
+    'Vehicle'
 );
-
-CREATE TABLE IF NOT EXISTS incident_causes (
-    id SERIAL PRIMARY KEY,
-    label TEXT NOT NULL UNIQUE,
-    description TEXT,
-    is_active BOOLEAN NOT NULL DEFAULT TRUE
+CREATE TYPE incident_causes_enum AS ENUM (
+    'Unknown',
+    'Alcohol',
+    'Drugs',
+    'Old age',
+    'Inexperience',
+    'Safety rules violation',
+    'Mishandling',
+    'Other'
 );
 
 CREATE TYPE incident_status_enum AS ENUM (
@@ -96,9 +102,9 @@ CREATE TYPE incident_status_enum AS ENUM (
 
 CREATE TABLE IF NOT EXISTS incidents (
     id SERIAL PRIMARY KEY,
-    incident_type_id BIGINT REFERENCES incident_types(id) ON DELETE RESTRICT NOT NULL,
-    incident_target_id BIGINT REFERENCES incident_targets(id) ON DELETE RESTRICT NOT NULL,
-    incident_cause_id BIGINT REFERENCES incident_causes(id) ON DELETE RESTRICT NOT NULL,
+    incident_type incident_types_enum NOT NULL,
+    incident_target incident_targets_enum NOT NULL,
+    incident_cause incident_causes_enum NOT NULL,
     date TIMESTAMP WITH TIME ZONE NOT NULL,
     town_id BIGINT REFERENCES towns(id) ON DELETE RESTRICT NOT NULL,
     title TEXT NOT NULL,
@@ -115,17 +121,17 @@ CREATE TABLE IF NOT EXISTS incidents (
     ) STORED
 );
 
-CREATE INDEX IF NOT EXISTS incidents_incident_type_id_index ON incidents (incident_type_id);
-
-CREATE INDEX IF NOT EXISTS incidents_incident_target_id_index ON incidents (incident_target_id);
-
-CREATE INDEX IF NOT EXISTS incidents_incident_cause_id_index ON incidents (incident_cause_id);
-
 CREATE INDEX IF NOT EXISTS incidents_date_index ON incidents (date);
 
 CREATE INDEX IF NOT EXISTS incidents_status_index ON incidents (incident_status);
 
 CREATE INDEX IF NOT EXISTS incidents_full_text_index ON incidents USING GIN (ft_searchable);
+
+CREATE INDEX IF NOT EXISTS incidents_incident_type_index ON incidents (incident_type);
+
+CREATE INDEX IF NOT EXISTS incidents_incident_target_index ON incidents (incident_target);
+
+CREATE INDEX IF NOT EXISTS incidents_incident_cause_index ON incidents (incident_cause);
 
 CREATE TABLE IF NOT EXISTS incident_sources (
     id SERIAL PRIMARY KEY,

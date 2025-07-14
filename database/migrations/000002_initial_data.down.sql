@@ -1,20 +1,12 @@
 -- Run in transaction
 BEGIN;
 
-TRUNCATE TABLE incident_status CASCADE;
-
-TRUNCATE TABLE incident_targets CASCADE;
-
-TRUNCATE TABLE incident_types CASCADE;
-
-TRUNCATE TABLE incident_causes CASCADE;
-
-TRUNCATE TABLE users_roles CASCADE;
+TRUNCATE TABLE users_rights CASCADE;
 
 TRUNCATE TABLE user_history CASCADE;
 
 TRUNCATE TABLE users CASCADE;
 
-TRUNCATE TABLE roles CASCADE;
+TRUNCATE TABLE rights CASCADE;
 
 COMMIT;
