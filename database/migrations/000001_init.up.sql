@@ -66,45 +66,46 @@ CREATE INDEX IF NOT EXISTS towns_full_text_index ON towns USING GIN (ft_searchab
 -- Create incident related tables
 --
 
-CREATE TYPE incident_types_enum AS ENUM (
-    'Menace',
-    'Injury',
-    'Death',
-    'Destruction',
-    'Other'
+-- Rename and update enum types for better naming conventions
+CREATE TYPE incident_type AS ENUM (
+    'MENACE',
+    'INJURY',
+    'DEATH',
+    'DESTRUCTION',
+    'OTHER'
 );
-CREATE TYPE incident_targets_enum AS ENUM (
-    'Hunter',
-    'Human',
-    'Pet',
-    'Livestock',
-    'Protected wildlife',
-    'Building',
-    'Vehicle'
+CREATE TYPE incident_target AS ENUM (
+    'HUNTER',
+    'HUMAN',
+    'PET',
+    'LIVESTOCK',
+    'PROTECTED_WILDLIFE',
+    'BUILDING',
+    'VEHICLE'
 );
-CREATE TYPE incident_causes_enum AS ENUM (
-    'Unknown',
-    'Alcohol',
-    'Drugs',
-    'Old age',
-    'Inexperience',
-    'Safety rules violation',
-    'Mishandling',
-    'Other'
+CREATE TYPE incident_cause AS ENUM (
+    'UNKNOWN',
+    'ALCOHOL',
+    'DRUGS',
+    'OLD_AGE',
+    'INEXPERIENCE',
+    'SAFETY_RULES_VIOLATION',
+    'MISHANDLING',
+    'OTHER'
 );
 
-CREATE TYPE incident_status_enum AS ENUM (
-    'Pending',
-    'Verified',
-    'Not_verifiable',
-    'Rejected'
+CREATE TYPE incident_status AS ENUM (
+    'PENDING',
+    'VERIFIED',
+    'NOT_VERIFIABLE',
+    'REJECTED'
 );
 
 CREATE TABLE IF NOT EXISTS incidents (
     id SERIAL PRIMARY KEY,
-    incident_type incident_types_enum NOT NULL,
-    incident_target incident_targets_enum NOT NULL,
-    incident_cause incident_causes_enum NOT NULL,
+    incident_type incident_type NOT NULL,
+    incident_target incident_target NOT NULL,
+    incident_cause incident_cause NOT NULL,
     date TIMESTAMP WITH TIME ZONE NOT NULL,
     town_id BIGINT REFERENCES towns(id) ON DELETE RESTRICT NOT NULL,
     title TEXT NOT NULL,
@@ -112,7 +113,7 @@ CREATE TABLE IF NOT EXISTS incidents (
     created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
     updated_at TIMESTAMP WITH TIME ZONE,
     deleted_at TIMESTAMP WITH TIME ZONE,
-    incident_status incident_status_enum NOT NULL DEFAULT 'Pending',
+    incident_status incident_status NOT NULL DEFAULT 'PENDING',
     ft_searchable tsvector GENERATED ALWAYS AS (
         to_tsvector(
             'french',
