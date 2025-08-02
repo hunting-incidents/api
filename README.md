@@ -1,6 +1,112 @@
-# Huntin-incident API
+# Hunting Incident API
 
-This repository contains the API for hunting incident project.
+This repository contains the backend API for the hunting incident management system.
+
+## 🚀 Quick Start
+
+### Prerequisites
+
+- Go 1.23 or higher
+- Docker and Docker Compose
+- PostgreSQL (if running locally)
+
+### Development with Docker (Recommended)
+
+1. Start all services (API, PostgreSQL, Redis, Mailpit):
+```bash
+make up
+```
+
+The API will be available at `http://localhost:8080`
+
+2. Stop all services:
+```bash
+make down
+```
+
+3. Clear database data (if needed):
+```bash
+make clear-db-data
+```
+
+### Local Development
+
+1. Install Go dependencies:
+```bash
+go mod download
+```
+
+2. Set up environment variables:
+```bash
+export HUNTING_INCIDENTS_DB_HOST=localhost
+export HUNTING_INCIDENTS_DB_PASSWORD=postgres
+# Add other required environment variables
+```
+
+3. Start PostgreSQL and Redis services:
+```bash
+docker compose up postgres redis mailpit
+```
+
+4. Run the API:
+```bash
+go run main.go
+```
+
+### Build
+
+To build the Docker image:
+```bash
+make build
+```
+
+## 🛠️ Tech Stack
+
+### Core Framework
+- **Go 1.23** - Modern Go with latest features
+- **HTTP Server** - Custom HTTP server with timeouts and graceful shutdown
+- **PostgreSQL** - Primary database with PostGIS extension for geospatial data
+- **Redis** - Caching and session storage
+- **Docker** - Containerized deployment
+
+### Libraries & Tools
+- **pgx/v5** - High-performance PostgreSQL driver
+- **Viper** - Configuration management
+- **golang-migrate** - Database migration management
+- **Mailpit** - Email testing in development
+
+### Architecture
+- **Clean Architecture** - Organized by domain (incidents, users, configs)
+- **Repository Pattern** - Data access abstraction
+- **Controller Pattern** - HTTP request handling
+- **DTO Pattern** - Data transfer objects for API contracts
+
+## 🐳 Services
+
+The application runs with the following services:
+
+- **API** (`:8080`) - Main application server
+- **PostgreSQL** (`:5432`) - Database with PostGIS extension
+- **Redis** (`:6379`) - Caching layer
+- **Mailpit** (`:8025`, `:1025`) - Email testing interface
+
+## 🔧 Environment Variables
+
+| Variable                        | Description              | Default     |
+| ------------------------------- | ------------------------ | ----------- |
+| `HUNTING_INCIDENTS_DB_HOST`     | Database host            | `localhost` |
+| `HUNTING_INCIDENTS_DB_PASSWORD` | Database password        | `postgres`  |
+| `POSTGRES_USER`                 | PostgreSQL username      | `postgres`  |
+| `POSTGRES_PASSWORD`             | PostgreSQL password      | `postgres`  |
+| `POSTGRES_DB`                   | PostgreSQL database name | `postgres`  |
+
+## 🗄️ API Endpoints
+
+The API provides endpoints for:
+- **Incidents** - Hunting incident management
+- **Users** - User authentication and management  
+- **Configs** - Application configuration
+- **Health** - Health check endpoint (`/health`)
 
 ## Database migration
 
