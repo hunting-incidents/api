@@ -20,7 +20,7 @@ func New(repo Repository) *Incidents {
 
 func (c *Incidents) ListIncidents(w http.ResponseWriter, r *http.Request) {
 
-	filter := FilterIncidents{}
+	filter := ListIncidentsFilter{}
 	if err := shared.ParseQueryParams(r.URL.Query(), &filter); err != nil {
 		slog.Error("Failed to parse query params", "err", err)
 		http.Error(w, "Failed to parse query params", http.StatusBadRequest)
@@ -57,22 +57,15 @@ func (c *Incidents) ListIncidents(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	return
 }
 
 func (c *Incidents) ListIncidentsGeoJSON(w http.ResponseWriter, r *http.Request) {
 
-	filter := FilterIncidents{}
+	filter := GeoJSONIncidentsFilter{}
 	if err := shared.ParseQueryParams(r.URL.Query(), &filter); err != nil {
 		slog.Error("Failed to parse query params", "err", err)
 		http.Error(w, "Failed to parse query params", http.StatusBadRequest)
 		return
-	}
-
-	if filter.PageSize == 0 {
-		filter.PageSize = 100
-	} else if filter.PageSize > 1000 {
-		filter.PageSize = 1000
 	}
 
 	incidentsGeoJSON, err := c.repo.ListIncidentsGeoJSON(r.Context(), filter)
@@ -82,11 +75,13 @@ func (c *Incidents) ListIncidentsGeoJSON(w http.ResponseWriter, r *http.Request)
 		return
 	}
 
+	// Set appropriate content type for GeoJSON
+	w.Header().Set("Content-Type", "application/geo+json")
+
 	if _, err := w.Write(incidentsGeoJSON); err != nil {
 		slog.Error("Failed to write incidents geojson", "err", err)
 		http.Error(w, "Failed to write incidents geojson", http.StatusInternalServerError)
 		return
 	}
 
-	return
 }

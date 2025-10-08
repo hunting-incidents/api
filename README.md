@@ -53,6 +53,52 @@ docker compose up postgres redis mailpit
 go run main.go
 ```
 
+### Hot Reloading with Air
+
+For enhanced development experience with automatic hot reloading, you can use [Air](https://github.com/cosmtrek/air).
+
+#### Installing Air
+
+Install Air globally:
+```bash
+go install github.com/cosmtrek/air@latest
+```
+
+Or using curl:
+```bash
+curl -sSfL https://raw.githubusercontent.com/cosmtrek/air/master/install.sh | sh -s -- -b $(go env GOPATH)/bin
+```
+
+#### Using Air for Development
+
+1. Start the required services:
+```bash
+docker compose up postgres redis mailpit
+```
+
+2. Run the API with hot reloading:
+```bash
+air
+```
+
+Air will automatically:
+- Watch for file changes in `.go` files
+- Rebuild the application when changes are detected
+- Restart the server with the new binary
+- Set the required environment variables (`HUNTING_INCIDENTS_DB_HOST` and `HUNTING_INCIDENTS_DB_PASSWORD`)
+
+#### Air Configuration
+
+The Air configuration is defined in `.air.toml` with the following key settings:
+
+- **Build command**: `go build -o ./tmp/main .`
+- **Watch patterns**: `*.go` files (excluding `*_test.go`)
+- **Excluded directories**: `assets`, `tmp`, `vendor`, `testdata`
+- **Environment variables**: Automatically sets required database connection variables
+- **Build artifacts**: Stored in `./tmp/` directory
+
+You can customize the Air configuration by editing the `.air.toml` file to suit your development needs.
+
 ### Build
 
 To build the Docker image:
@@ -74,6 +120,7 @@ make build
 - **Viper** - Configuration management
 - **golang-migrate** - Database migration management
 - **Mailpit** - Email testing in development
+- **Air** - Live reloading for Go applications during development
 
 ### Architecture
 - **Clean Architecture** - Organized by domain (incidents, users, configs)
@@ -106,7 +153,7 @@ The API provides endpoints for:
 - **Incidents** - Hunting incident management
 - **Users** - User authentication and management  
 - **Configs** - Application configuration
-- **Health** - Health check endpoint (`/health`)
+- **Health** - Health check endpoint (`/healthz`)
 
 ## Database migration
 

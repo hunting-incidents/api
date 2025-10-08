@@ -5,14 +5,13 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/hunting-incidents/api/api/shared"
 	"github.com/hunting-incidents/api/database"
 	"github.com/jackc/pgx/v5"
 )
 
 type Repository interface {
-	ListIncidents(ctx context.Context, filter FilterIncidents) (res []Incident, total int, err error)
-	ListIncidentsGeoJSON(ctx context.Context, filter FilterIncidents) (data []byte, err error)
+	ListIncidents(ctx context.Context, filter ListIncidentsFilter) (res []Incident, total int, err error)
+	ListIncidentsGeoJSON(ctx context.Context, filter GeoJSONIncidentsFilter) (data []byte, err error)
 }
 
 type incidentRepository struct {
@@ -22,62 +21,52 @@ func NewRepository() Repository {
 	return &incidentRepository{}
 }
 
-type FilterIncidents struct {
-	IncidentTypeID   int    `query:"incident_type,omitempty"`
-	IncidentTargetID int    `query:"incident_target,omitempty"`
-	IncidentCauseID  int    `query:"incident_cause,omitempty"`
-	StartingDate     string `query:"starting_date,omitempty"`
-	EndingDate       string `query:"ending_date,omitempty"`
-	GeoBox           string `query:"geo_box,omitempty"` // TODO: define a format for this
-	FullTextSearch   string `query:"full_text_search,omitempty"`
-	Status           string `query:"status,omitempty"`
-
-	shared.PagingRequest
-}
-
-func (r *incidentRepository) ListIncidents(ctx context.Context, filter FilterIncidents) ([]Incident, int, error) {
-
+// buildBaseFilters creates the common WHERE clauses and arguments for incident filtering
+func buildBaseFilters(base BaseIncidentFilter) ([]string, pgx.NamedArgs) {
 	filters := []string{}
 	args := pgx.NamedArgs{}
 
-	if filter.IncidentTypeID != 0 {
-		filters = append(filters, "incident_type_id = @incident_type_id")
-		args["incident_type_id"] = filter.IncidentTypeID
+	if base.IncidentType != "" {
+		filters = append(filters, "incident_type = @incident_type")
+		args["incident_type"] = base.IncidentType
 	}
 
-	if filter.IncidentTargetID != 0 {
-		filters = append(filters, "incident_target_id = @incident_target_id")
-		args["incident_target_id"] = filter.IncidentTargetID
+	if base.IncidentTarget != "" {
+		filters = append(filters, "incident_target = @incident_target")
+		args["incident_target"] = base.IncidentTarget
 	}
 
-	if filter.IncidentCauseID != 0 {
-		filters = append(filters, "incident_cause_id = @incident_cause_id")
-		args["incident_cause_id"] = filter.IncidentCauseID
+	if base.IncidentCause != "" {
+		filters = append(filters, "incident_cause = @incident_cause")
+		args["incident_cause"] = base.IncidentCause
 	}
 
-	if filter.StartingDate != "" {
+	if base.StartingDate != "" {
 		filters = append(filters, "date >= @starting_date")
-		args["starting_date"] = filter.StartingDate
+		args["starting_date"] = base.StartingDate
 	}
 
-	if filter.EndingDate != "" {
+	if base.EndingDate != "" {
 		filters = append(filters, "date <= @ending_date")
-		args["ending_date"] = filter.EndingDate
+		args["ending_date"] = base.EndingDate
 	}
 
-	if filter.GeoBox != "" {
-		filters = append(filters, "ST_Contains(ST_MakeEnvelope(%s), location)")
-	}
-
-	if filter.FullTextSearch != "" {
+	if base.FullTextSearch != "" {
 		filters = append(filters, "incidents.ft_searchable @@ websearch_to_tsquery(@full_text_search)")
-		args["full_text_search"] = filter.FullTextSearch
+		args["full_text_search"] = base.FullTextSearch
 	}
 
-	if filter.Status != "" {
+	if base.Status != "" {
 		filters = append(filters, "incident_status = @status")
-		args["status"] = filter.Status
+		args["status"] = base.Status
 	}
+
+	return filters, args
+}
+
+func (r *incidentRepository) ListIncidents(ctx context.Context, filter ListIncidentsFilter) ([]Incident, int, error) {
+
+	filters, args := buildBaseFilters(filter.BaseIncidentFilter)
 
 	countQuery := `SELECT COUNT(*) FROM incidents`
 
@@ -92,9 +81,9 @@ func (r *incidentRepository) ListIncidents(ctx context.Context, filter FilterInc
 
 	query := `SELECT 
 		id,
-		incident_type_id,
-		incident_target_id,
-		incident_cause_id,
+		incident_type,
+		incident_target,
+		incident_cause,
 		date,
 		town_id,
 		title,
@@ -109,6 +98,22 @@ func (r *incidentRepository) ListIncidents(ctx context.Context, filter FilterInc
 		query += " WHERE " + strings.Join(filters, " AND ")
 	}
 
+	// Add paging support
+	if filter.Order != "" {
+		query += " ORDER BY " + filter.Order
+	}
+
+	if filter.PageSize > 0 {
+		query += " LIMIT @page_size"
+		args["page_size"] = filter.PageSize
+
+		if filter.Page > 0 {
+			offset := (filter.Page - 1) * filter.PageSize
+			query += " OFFSET @offset"
+			args["offset"] = offset
+		}
+	}
+
 	rows, err := database.Get().Query(ctx, query, args)
 	if err != nil {
 		return nil, -1, fmt.Errorf("Failed to query incident types: %w", err)
@@ -120,9 +125,9 @@ func (r *incidentRepository) ListIncidents(ctx context.Context, filter FilterInc
 	current := Incident{}
 	if _, err := pgx.ForEachRow(rows, []any{
 		&current.ID,
-		&current.IncidentTypeID,
-		&current.IncidentTargetID,
-		&current.IncidentCauseID,
+		&current.IncidentType,
+		&current.IncidentTarget,
+		&current.IncidentCause,
 		&current.Date,
 		&current.TownID,
 		&current.Title,
@@ -143,49 +148,17 @@ func (r *incidentRepository) ListIncidents(ctx context.Context, filter FilterInc
 
 func (r *incidentRepository) ListIncidentsGeoJSON(
 	ctx context.Context,
-	filter FilterIncidents,
+	filter GeoJSONIncidentsFilter,
 ) (data []byte, err error) {
 
-	filters := []string{}
-	args := pgx.NamedArgs{}
+	filters, args := buildBaseFilters(filter.BaseIncidentFilter)
 
-	if filter.IncidentTypeID != 0 {
-		filters = append(filters, "incident_type_id = @incident_type_id")
-		args["incident_type_id"] = filter.IncidentTypeID
-	}
-
-	if filter.IncidentTargetID != 0 {
-		filters = append(filters, "incident_target_id = @incident_target_id")
-		args["incident_target_id"] = filter.IncidentTargetID
-	}
-
-	if filter.IncidentCauseID != 0 {
-		filters = append(filters, "incident_cause_id = @incident_cause_id")
-		args["incident_cause_id"] = filter.IncidentCauseID
-	}
-
-	if filter.StartingDate != "" {
-		filters = append(filters, "date >= @starting_date")
-		args["starting_date"] = filter.StartingDate
-	}
-
-	if filter.EndingDate != "" {
-		filters = append(filters, "date <= @ending_date")
-		args["ending_date"] = filter.EndingDate
-	}
-
+	// Add geo-specific filtering
 	if filter.GeoBox != "" {
+		// Parse GeoBox format: "minX,minY,maxX,maxY"
 		filters = append(filters, "ST_Contains(ST_MakeEnvelope(%s), location)")
-	}
-
-	if filter.FullTextSearch != "" {
-		filters = append(filters, "incidents.ft_searchable @@ websearch_to_tsquery(@full_text_search)")
-		args["full_text_search"] = filter.FullTextSearch
-	}
-
-	if filter.Status != "" {
-		filters = append(filters, "incident_status = @status")
-		args["status"] = filter.Status
+		// Note: This needs proper parsing and parameterization of the GeoBox
+		// For now, keeping the existing placeholder behavior
 	}
 
 	query := `

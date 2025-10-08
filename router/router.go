@@ -13,7 +13,7 @@ func New() *http.ServeMux {
 
 	mux := http.NewServeMux()
 
-	mux.HandleFunc("/health", func(w http.ResponseWriter, r *http.Request) {
+	mux.HandleFunc("/healthz", func(w http.ResponseWriter, r *http.Request) {
 		if _, err := w.Write([]byte("OK")); err != nil {
 			slog.Error("Failed to write response", "err", err)
 			return
@@ -23,7 +23,7 @@ func New() *http.ServeMux {
 	// Incidents
 	{
 		mux.HandleFunc("GET /incidents", incidentsCtrl.ListIncidents)
-		mux.HandleFunc("GET /incidents/geojson", incidentsCtrl.ListIncidentsGeoJSON)
+		mux.HandleFunc("GET /incidents.geojson", incidentsCtrl.ListIncidentsGeoJSON)
 	}
 
 	/*
