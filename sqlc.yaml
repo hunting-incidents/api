@@ -1,0 +1,14 @@
+version: "2"
+sql:
+  - engine: "postgresql"
+    queries:
+      - "api/incidents/queries/incidents.sql"
+    schema: "database/migrations"
+    database:
+      uri: "postgres://postgres:postgres@localhost:5432/postgres?search_path=public&sslmode=disable"
+    gen:
+      go:
+        package: "queries"
+        out: "database/queries"
+        sql_package: "pgx/v5"
+        emit_interface: true

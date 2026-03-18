@@ -25,11 +25,15 @@ func main() {
 		os.Exit(1)
 	}
 
-	mux := router.New()
+	handler, err := router.New()
+	if err != nil {
+		slog.Error("Failed to create router", "err", err)
+		os.Exit(1)
+	}
 
 	server := &http.Server{
 		Addr:         ":8080",
-		Handler:      mux,
+		Handler:      handler,
 		ReadTimeout:  5 * time.Second,
 		WriteTimeout: 10 * time.Second,
 	}

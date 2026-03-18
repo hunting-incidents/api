@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"strings"
 
+	"github.com/hunting-incidents/api/apperrors"
 	"github.com/hunting-incidents/api/database"
 	"github.com/jackc/pgx/v5"
 )
@@ -12,6 +13,7 @@ import (
 type Repository interface {
 	ListIncidents(ctx context.Context, filter ListIncidentsFilter) (res []Incident, total int, err error)
 	ListIncidentsGeoJSON(ctx context.Context, filter GeoJSONIncidentsFilter) (data []byte, err error)
+	GetIncident(ctx context.Context, id int) (incident *Incident, err error)
 }
 
 type incidentRepository struct {
@@ -189,4 +191,49 @@ func (r *incidentRepository) ListIncidentsGeoJSON(
 	}
 
 	return res, nil
+}
+
+func (r *incidentRepository) GetIncident(ctx context.Context, id int) (*Incident, error) {
+	query := `SELECT 
+		id,
+		incident_type,
+		incident_target,
+		incident_cause,
+		date,
+		town_id,
+		title,
+		description,
+		created_at,
+		updated_at,
+		deleted_at,
+		incident_status
+	FROM incidents
+	WHERE id = @id`
+
+	args := pgx.NamedArgs{"id": id}
+
+	var incident Incident
+	err := database.Get().QueryRow(ctx, query, args).Scan(
+		&incident.ID,
+		&incident.IncidentType,
+		&incident.IncidentTarget,
+		&incident.IncidentCause,
+		&incident.Date,
+		&incident.TownID,
+		&incident.Title,
+		&incident.Description,
+		&incident.CreatedAt,
+		&incident.UpdatedAt,
+		&incident.DeletedAt,
+		&incident.IncidentStatus,
+	)
+
+	if err != nil {
+		if err == pgx.ErrNoRows {
+			return nil, apperrors.ErrNotFound
+		}
+		return nil, fmt.Errorf("failed to query incident: %w", err)
+	}
+
+	return &incident, nil
 }

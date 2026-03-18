@@ -1,0 +1,14 @@
+-- atlas:import tables/towns.sql
+-- atlas:import types/enum_incident_target.sql
+-- atlas:import types/enum_incident_cause.sql
+-- atlas:import types/enum_incident_status.sql
+-- atlas:import tables/schema_migrations.sql
+-- atlas:import types/enum_incident_type.sql
+-- atlas:import tables/incidents.sql
+-- atlas:import tables/users.sql
+-- atlas:import tables/incident_history.sql
+-- atlas:import tables/incident_sources.sql
+-- atlas:import tables/user_history.sql
+-- atlas:import tables/rights.sql
+-- atlas:import tables/users_rights.sql
+

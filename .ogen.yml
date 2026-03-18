@@ -1,0 +1,10 @@
+# Sets generator options.
+generator:
+  # Sets generator features.
+  features:
+    enable:
+      - "paths/server"
+      - "webhooks/server"
+      - "ogen/otel"
+      - "ogen/unimplemented"
+    disable_all: true
